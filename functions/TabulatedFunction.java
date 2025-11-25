@@ -42,6 +42,13 @@ public class TabulatedFunction {
         if (x < getLeftDomainBorder() - Epsilon || x > getRightDomainBorder() + Epsilon) {
             return Double.NaN;
         }
+
+        for (int i = 0; i < pointsCount; i++){
+            if (Math.abs(points[i].getX() - x) < Epsilon) {
+                return points[i].getY(); // Возвращаем соответствующий y
+            }
+        }
+
         // Поиск отрезка содержащего х
         for (int i = 0; i < points.length - 1; i++){
             double x1 = points[i].getX();
