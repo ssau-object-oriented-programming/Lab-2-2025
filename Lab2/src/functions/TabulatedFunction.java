@@ -5,6 +5,11 @@ public class TabulatedFunction {
     private FunctionPoint[] points; //массив типа FunctionPoint
     private int pointsCount;
 
+    public static boolean Comparison(double a, double b) {  //функция сравнения чисел c плавающей точкой
+        final double EPSILON = 1E-10f;
+        return Math.abs(a - b) < EPSILON;
+    }
+
     public TabulatedFunction(double leftX, double rightX, int pointsCount){
 
         this.pointsCount = pointsCount;
@@ -49,10 +54,10 @@ public class TabulatedFunction {
             double x2 = points[i + 1].getter_x();
 
             // Если x совпадает с одной из точек
-            if (x == x1) {
+            if (Comparison(x, x1)) {
                 return points[i].getter_y();
             }
-            if (x == x2) {
+            if (Comparison(x, x2)) {
                 return points[i + 1].getter_y();
             }
 
@@ -78,10 +83,10 @@ public class TabulatedFunction {
     public void setPoint(int index, FunctionPoint point) {
 
         // проверяем границы для новой точки
-        if (index > 0 && point.getter_x() <= points[index - 1].getter_x()) {
+        if (index > 0 && (point.getter_x() < points[index - 1].getter_x()||Comparison(point.getter_x(),points[index - 1].getter_x()))) {
             return;
         }
-        if (index < pointsCount - 1 && point.getter_x() >= points[index + 1].getter_x()) {
+        if (index < pointsCount - 1 && (point.getter_x() > points[index + 1].getter_x())||Comparison(point.getter_x(),points[index + 1].getter_x())) {
             return;
         }
 
@@ -94,10 +99,10 @@ public class TabulatedFunction {
 
     public void setPointX(int index, double x){
 
-        if (index > 0 && x <= points[index - 1].getter_x()) {
+        if (index > 0 && (x < points[index - 1].getter_x()||Comparison(x, points[index - 1].getter_x()))) {
             return;
         }
-        if (index < pointsCount - 1 && x >= points[index + 1].getter_x()) {
+        if (index < pointsCount - 1 && (x > points[index + 1].getter_x()||Comparison(x, points[index + 1].getter_x()))) {
             return;
         }
         points[index].setter_x(x);
@@ -125,7 +130,7 @@ public class TabulatedFunction {
         }
 
         // если точка с такой координатой x уже есть
-        if (index_insert < pointsCount && points[index_insert].getter_x() == point.getter_x()) {
+        if (index_insert < pointsCount && Comparison(points[index_insert].getter_x(), point.getter_x())) {
             // то обновляем координату y
             points[index_insert].setter_y(point.getter_y());
             return;

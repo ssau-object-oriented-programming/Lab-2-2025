@@ -14,7 +14,7 @@ public class Main {
         printPoints(sqrtFunction);
 
         // Тестовые точки
-        double[] testPoints = {-6, -5, -4, -2, 0, 1, 3, 4, 5};
+        double[] testPoints = {-6, -5, -4.5, -4, -2, 0, 1, 2.5, 3, 4, 5};
         System.out.println("\nзначения функции:");
         for (double x : testPoints) {
             double y = sqrtFunction.getFunctionValue(x);
@@ -27,8 +27,8 @@ public class Main {
         System.out.println("Изменяем точку [1] с (-2, 1.732) на (-1, 2.000)");
         sqrtFunction.setPoint(1, new FunctionPoint(-1, 2.0));
 
-        System.out.println("Добавляем точку (2, 2.646)");
-        sqrtFunction.addPoint(new FunctionPoint(2, Math.sqrt(7)));
+        System.out.println("Добавляем точку (7, 4.472)");
+        sqrtFunction.addPoint(new FunctionPoint(7, Math.sqrt(20)));
 
         System.out.println("Удаляем точку с индексом 2");
         sqrtFunction.deletePoint(2);
