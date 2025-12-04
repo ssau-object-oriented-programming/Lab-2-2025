@@ -3,169 +3,127 @@ import functions.*;
 public class Main {
     
     public static void main(String[] args) {
-        System.out.println(" ТЕСТИРОВАНИЕ КЛАССА FunctionPoint \n");
+        System.out.println(" ТЕСТИРОВАНИЕ ВСЕХ МЕТОДОВ TabulatedFunction \n");
         
-        // 1. Тестирование конструкторов
-        testConstructors();
-        
-        // 2. Тестирование геттеров и сеттеров
-        testGettersAndSetters();
-        
-        // 3. Тестирование методов в различных сценариях
-        testMethods();
-        
-        // 4. Тестирование с TabulatedFunction
-        testWithTabulatedFunction();
-        
-        System.out.println("\n ВСЕ ТЕСТЫ ЗАВЕРШЕНЫ ");
-    }
-    
-    public static void testConstructors() {
-        System.out.println("1. ТЕСТИРОВАНИЕ КОНСТРУКТОРОВ:");
-        
-        // Конструктор с параметрами
-        FunctionPoint point1 = new FunctionPoint(3.5, 7.2);
-        System.out.println(" FunctionPoint(3.5, 7.2) = " + point1);
-        
-        // Конструктор копирования
-        FunctionPoint point2 = new FunctionPoint(point1);
-        System.out.println(" FunctionPoint(copy) = " + point2);
-        
-        // Конструктор по умолчанию
-        FunctionPoint point3 = new FunctionPoint();
-        System.out.println(" FunctionPoint() = " + point3);
-        
-        // Проверка, что копия независима от оригинала
-        point1.setX(10.0);
-        System.out.println(" После изменения оригинала, копия не изменилась: " + point2);
-        
-        System.out.println();
-    }
-    
-    public static void testGettersAndSetters() {
-        System.out.println("2. ТЕСТИРОВАНИЕ ГЕТТЕРОВ И СЕТТЕРОВ:");
-        
-        FunctionPoint point = new FunctionPoint(2.0, 4.0);
-        
-        // Тестирование геттеров
-        System.out.println(" getX() = " + point.getX());
-        System.out.println(" getY() = " + point.getY());
-        
-        // Тестирование сеттеров
-        point.setX(5.0);
-        point.setY(25.0);
-        System.out.println(" После setX(5.0) и setY(25.0) = " + point);
-        
-        // Тестирование с отрицательными значениями
-        point.setX(-3.0);
-        point.setY(-9.0);
-        System.out.println(" С отрицательными значениями = " + point);
-        
-        // Тестирование с нулевыми значениями
-        point.setX(0.0);
-        point.setY(0.0);
-        System.out.println(" С нулевыми значениями = " + point);
-        
-        // Тестирование с дробными значениями
-        point.setX(2.75);
-        point.setY(3.14159);
-        System.out.println(" С дробными значениями = " + point);
-        
-        System.out.println();
-    }
-    
-    public static void testMethods() {
-        System.out.println("3. ТЕСТИРОВАНИЕ МЕТОДОВ В РАЗЛИЧНЫХ СЦЕНАРИЯХ:");
-        
-        // Создание нескольких точек для сравнения
-        FunctionPoint pointA = new FunctionPoint(1.0, 1.0);
-        FunctionPoint pointB = new FunctionPoint(1.0, 1.0); // Такая же как A
-        FunctionPoint pointC = new FunctionPoint(2.0, 4.0); // Другая
-        FunctionPoint pointD = new FunctionPoint(pointA);   // Копия A
-        
-        System.out.println(" pointA = " + pointA);
-        System.out.println(" pointB = " + pointB + " (такая же как A)");
-        System.out.println(" pointC = " + pointC + " (другая)");
-        System.out.println(" pointD = " + pointD + " (копия A)");
-        
-        // Тестирование работы с массивом точек
-        FunctionPoint[] pointsArray = {
-            new FunctionPoint(0, 0),
-            new FunctionPoint(1, 1),
-            new FunctionPoint(2, 4),
-            new FunctionPoint(3, 9)
-        };
-        
-        System.out.println("\nМассив точек:");
-        for (int i = 0; i < pointsArray.length; i++) {
-            System.out.println("  points[" + i + "] = " + pointsArray[i]);
+        try {
+            // 1. Тестирование всех методов
+            testAllMethods();
+            
+            // 2. Тестирование исключений
+            testExceptions();
+            
+            System.out.println("\n ВСЕ ТЕСТЫ ЗАВЕРШЕНЫ УСПЕШНО");
+        } catch (Exception e) {
+            System.err.println("\n ПРОИЗОШЛА ОШИБКА: " + e.getMessage());
+            e.printStackTrace();
         }
-        
-        // Изменение точек в массиве
-        pointsArray[1].setX(1.5);
-        pointsArray[1].setY(2.25);
-        System.out.println(" После изменения points[1] = " + pointsArray[1]);
-        
-        System.out.println();
     }
     
-    public static void testWithTabulatedFunction() {
-        System.out.println("4. ТЕСТИРОВАНИЕ TabulatedFunction:");
+    public static void testAllMethods() {
+        System.out.println("1. ТЕСТИРОВАНИЕ ВСЕХ МЕТОДОВ:");
         
-        // Создание объекта типа TabulatedFunction
+        // Создание функции
         TabulatedFunction func = new TabulatedFunction(0.0, 10.0, 6);
+        System.out.println("Создана функция из" + func.getPointsCount() + " точек");
         
-        // Заполнение функции с использованием FunctionPoint
+        // Тестирование getPointX и getPointY (без форматирования для избежания ошибок)
+        System.out.println("\nКоординаты начальных точек:");
         for (int i = 0; i < func.getPointsCount(); i++) {
             double x = func.getPointX(i);
-            FunctionPoint point = new FunctionPoint(x, x * x); // f(x) = x²
-            func.setPoint(i, point);
+            double y = func.getPointY(i);
+            System.out.println("  Точка " + i + ": (" + x + ", " + y + ")");
         }
         
-        System.out.println("Массив типа квадратичной функции f(x) = x²:");
+        // Тестирование setPointY
+        System.out.println("\nИзменение Y координат:");
+        for (int i = 0; i < func.getPointsCount(); i++) {
+            double newY = i * i; // f(x) = x²
+            func.setPointY(i, newY);
+            System.out.println("  Точка " + i + ": Y изменен на " + newY);
+        }
+        
+        // Тестирование getFunctionValue (после исправления должно работать)
+        System.out.println("\nЗначения функции:");
+        for (double x = 0.0; x <= 10.0; x += 2.0) {
+            double value = func.getFunctionValue(x);
+            System.out.println("  f(" + x + ") = " + value);
+        }
+        
+        // Тестирование за пределами области определения
+        System.out.println("\nЗа пределами области определения:");
+        System.out.println("  f(-1.0) = " + func.getFunctionValue(-1.0));
+        System.out.println("  f(11.0) = " + func.getFunctionValue(11.0));
+        
+        // Тестирование setPointX
+        System.out.println("\nИзменение X координаты точки 2:");
+        double oldX = func.getPointX(2);
+        func.setPointX(2, 3.0);
+        double newX = func.getPointX(2);
+        System.out.println("  X изменен с " + oldX + " на " + newX);
+        
+        // Тестирование deletePoint
+        System.out.println("\nУдаление точки с индексом 3:");
+        int beforeDelete = func.getPointsCount();
+        func.deletePoint(3);
+        int afterDelete = func.getPointsCount();
+        System.out.println("  Количество точек: " + beforeDelete + " -> " + afterDelete);
+        
+        // Тестирование addPoint с разными X
+        System.out.println("\nДобавление новых точек:");
+        func.addPoint(new FunctionPoint(1.5, 2.25));
+        func.addPoint(new FunctionPoint(5.5, 30.25));
+        func.addPoint(new FunctionPoint(8.5, 72.25));
+        System.out.println("  Добавлено 3 точки, теперь точек: " + func.getPointsCount());
+        
+        // Вывод всех точек
+        System.out.println("\nВсе точки функции:");
         for (int i = 0; i < func.getPointsCount(); i++) {
             FunctionPoint point = func.getPoint(i);
-            System.out.println("  " + point);
+            System.out.println("  " + point.toString());
         }
         
-        // Тестирование добавления новых точек
-        System.out.println("\nДобавление новых точек:");
+        // Тестирование границ области определения
+        System.out.println("\nГраницы области определения:");
+        System.out.println("  Левая граница: " + func.getLeftDomainBorder());
+        System.out.println("  Правая граница: " + func.getRightDomainBorder());
+    }
+    
+    public static void testExceptions() {
+        System.out.println("\n2. ТЕСТИРОВАНИЕ ИСКЛЮЧЕНИЙ:");
         
-        FunctionPoint newPoint1 = new FunctionPoint(1.5, 2.25);
-        FunctionPoint newPoint2 = new FunctionPoint(3.5, 12.25);
-        FunctionPoint newPoint3 = new FunctionPoint(7.5, 56.25);
-        
-        func.addPoint(newPoint1);
-        func.addPoint(newPoint2);
-        func.addPoint(newPoint3);
-        
-        System.out.println("После добавления 3 точек:");
-        for (int i = 0; i < func.getPointsCount(); i++) {
-            System.out.println("  " + func.getPoint(i));
+        // Тестирование конструкторов
+        try {
+            new TabulatedFunction(10.0, 5.0, 3);
+            System.out.println("ОШИБКА: Конструктор не выбросил исключение при leftX > rightX");
+        } catch (IllegalArgumentException e) {
+            System.out.println(" Конструктор: " + e.getMessage());
         }
         
-        // Тестирование изменения существующей точки
-        System.out.println("\nИзменение точки с индексом 2:");
-        FunctionPoint modifiedPoint = new FunctionPoint(2.0, 8.0); // Было (2.0, 4.0)
-        func.setPoint(2, modifiedPoint);
-        System.out.println("  Новая точка: " + func.getPoint(2));
+        // Тестирование неверных индексов
+        TabulatedFunction func = new TabulatedFunction(0.0, 10.0, 3);
+        int count = func.getPointsCount();
+        System.out.println(" Создали функцию в диапазоне от " + func.getPointX(0) + " до " + func.getPointX(count - 1) + " c " + count + " точками");
+
+        try {
+            func.getPoint(10);
+            System.out.println("ОШИБКА: getPoint(10) не выбросил исключение");
+        } catch (IllegalArgumentException e) {
+            System.out.println(" getPoint(10): " + e.getMessage());
+        }
         
-        // Тестирование граничных значений
-        System.out.println("\nТестирование граничных значений:");
-        FunctionPoint edgePoint1 = new FunctionPoint(func.getLeftDomainBorder(), 0);
-        FunctionPoint edgePoint2 = new FunctionPoint(func.getRightDomainBorder(), 100);
+        try {
+            func.setPointY(-1, 5.0);
+            System.out.println("ОШИБКА: setPointY(-1, 5.0) не выбросил исключение");
+        } catch (IllegalArgumentException e) {
+            System.out.println(" setPointY(-1, 5.0): " + e.getMessage());
+        }
         
-        System.out.println("  Левая граница: " + edgePoint1);
-        System.out.println("  Правая граница: " + edgePoint2);
-        
-        // Тестирование специальных значений
-        System.out.println("\nТестирование специальных значений:");
-        FunctionPoint specialPoint1 = new FunctionPoint(Double.MAX_VALUE, Double.MAX_VALUE);
-        FunctionPoint specialPoint2 = new FunctionPoint(Double.MIN_VALUE, Double.MIN_VALUE);
-        
-        System.out.println("  MAX_VALUE: " + specialPoint1);
-        System.out.println("  MIN_VALUE: " + specialPoint2);
-        
-        System.out.println();
+        // Тестирование нарушения порядка точек
+        try {
+            func.setPointX(0, 5.0); // Пытаемся установить первую точку правее второй
+            System.out.println("ОШИБКА: setPointX(0, 5.0) не выбросил исключение");
+        } catch (IllegalArgumentException e) {
+            System.out.println(" setPointX(0, 5.0): " + e.getMessage());
+        }
     }
 }
