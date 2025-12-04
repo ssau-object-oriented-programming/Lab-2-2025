@@ -52,32 +52,30 @@ public class TabulatedFunction {
     }
 
     public double getFunctionValue(double x) {
-        if (x < getLeftDomainBorder() || x > getRightDomainBorder()) {
-            return Double.NaN;
-        }
-
-        if (Math.abs(x - getLeftDomainBorder()) < 1e-10) {
-            return points[0].getY();
-        }
-
-        if (Math.abs(x - getRightDomainBorder()) < 1e-10) {
-            return points[pointsCount - 1].getY();
-        }
-
-        for (int i = 1; i < pointsCount; i++) {
-            if (x <= points[i].getX()) {
-                double x1 = points[i - 1].getX();
-                double y1 = points[i - 1].getY();
-                double x2 = points[i].getX();
-                double y2 = points[i].getY();
-
-                return y1 + (y2 - y1) * (x - x1) / (x2 - x1);
-            }
-        }
-
+    if (x < getLeftDomainBorder() || x > getRightDomainBorder()) {
         return Double.NaN;
     }
 
+   
+    for (int i = 0; i < pointsCount; i++) {
+        if (Math.abs(x - points[i].getX()) < 1e-10) {
+            return points[i].getY();
+        }
+    }
+
+    for (int i = 1; i < pointsCount; i++) {
+        if (x <= points[i].getX()) {
+            double x1 = points[i - 1].getX();
+            double y1 = points[i - 1].getY();
+            double x2 = points[i].getX();
+            double y2 = points[i].getY();
+
+            return y1 + (y2 - y1) * (x - x1) / (x2 - x1);
+        }
+    }
+
+    return Double.NaN;
+}
     public void setPoint(int index, FunctionPoint point) {
         boolean canSet = true;
         
