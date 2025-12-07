@@ -5,13 +5,14 @@ import java.awt.*;
 public class TabulatedFunction {
     private FunctionPoint Points[];
     private int length;
+    private double epsilon = 1e-9; //Машинный эпсилон для сравнений
 
     //Конструктор по количествую элементов
     public TabulatedFunction(double leftX, double rightX, int pointsCount){
-        this.Points =  new FunctionPoint[pointsCount];
-        this.length = Math.max(pointsCount,2); //длина должжна быть больше 2
+        this.length = Math.max(pointsCount,2);
+        this.Points =  new FunctionPoint[length];//длина должжна быть больше 2
 
-        if (leftX > rightX) { //Проверка на соответствие левой и правой границы
+        if (leftX - epsilon > rightX) { //Проверка на соответствие левой и правой границы
             double temp = leftX;
             leftX = rightX;
             rightX = temp;
@@ -25,14 +26,18 @@ public class TabulatedFunction {
     }
     //Конструктор по значениям
     public TabulatedFunction(double leftX, double rightX, double[] values){
-        if(values.length < 2) { //длина должжна быть больше 2
-            double[] valuesExtended = {values[0], values[0]};//Добавляю копию точки в массив
+        if(values == null || values.length == 0) { // Защита от null и пустого массива
+            values = new double[] {0.0, 0.0};
+        }
+
+        else if(values.length < 2) { //длина должжна быть больше 2
+            double[] valuesExtended = {0.0, values[0]}; //Добавляю точку (0;0) в массив
             values = valuesExtended;
         }
         this.Points =  new FunctionPoint[values.length];
         this.length = values.length;
 
-        if (leftX > rightX) { //Проверка на соответствие левой и правой границы
+        if (leftX - epsilon > rightX) { //Проверка на соответствие левой и правой границы
             double temp = leftX;
             leftX = rightX;
             rightX = temp;
@@ -56,57 +61,71 @@ public class TabulatedFunction {
         return this.length;
     }
     public FunctionPoint getPoint(int index){
+        if (index < 0 || index >= length) return null;
         return new FunctionPoint(Points[index]);
     }
 
     public double getFunctionValue(double x){
-        FunctionPoint p1 = new FunctionPoint();
-        FunctionPoint p2 = p1;
 
-        if (x<this.getLeftDomainBorder() || x>this.getRightDomainBorder())
+        if ((x + epsilon < this.getLeftDomainBorder()) || (x - epsilon > this.getRightDomainBorder()))
             return Double.NaN; //x в пределах области функции
+
         for(int i = 0; i<length-1; i++){
-            if (Points[i+1].getX()>=x) { //Ищщем нужный отрезок между точками
-                p1 = Points[i];
-                p2 = Points[i+1];
-                //Считаем значение по формуле
-                return p1.getY() + (x - p1.getX())* (p2.getY() - p1.getY()) / (p2.getX() - p1.getX());
+            if (Points[i+1].getX() + epsilon >= x) { //Ищем нужный отрезок между точками
+                FunctionPoint p1 = Points[i];
+                FunctionPoint p2 = Points[i+1];
+
+                if(Math.abs(x-p1.getX()) <= epsilon) //Если x совпадает с одной из точек-границ отрезка возвращаем соотв. y
+                    return p1.getY();
+
+                if(Math.abs(x-p2.getX()) <= epsilon)
+                    return p2.getY();
+
+                return p1.getY() + (x - p1.getX())* (p2.getY() - p1.getY()) / (p2.getX() - p1.getX()); //Считаем значение по формуле
             }
         }
         return Double.NaN;
     }
 
     public double getPointX(int index){
-        if(index<0 || index > length-1) return Double.NaN; //Проверка индекса
+        if(index<0 || index >= length) return Double.NaN; //Проверка индекса
         return this.Points[index].getX();
     }
     public double getPointY(int index){
-        if(index<0 || index > length-1) return Double.NaN; //Проверка индекса
+        if(index<0 || index >= length) return Double.NaN; //Проверка индекса
         return this.Points[index].getY();
     }
 
     //Сеттеры
     public void setPoint(int index, FunctionPoint point) {
-        if (index < 0 || index > length-1 || point == null) return; //Проверка индекса
+        if (index < 0 || index >= length || point == null) return; //Проверка индекса
         //Проверка попадания в интерваллы
-        if (point.getX() <= Points[index - 1].getX() || ( index < length -1 && point.getX() >= Points[index + 1].getX())) return;
+        if (index>0 && point.getX() - epsilon <= Points[index - 1].getX())
+            return;
+        if(( index < length -1 && point.getX() + epsilon >= Points[index + 1].getX()))
+            return;
+
         Points[index] = new FunctionPoint(point);
     }
 
     public void setPointX(int index, double x){
-        if (index < 0 || index > length-1) return; //Проверка индексов
+        if (index < 0 || index >= length) return; //Проверка индексов
+
         //Проверка попадания в интерваллы
-        if ( (index > 0 && x <= Points[index - 1].getX()) || ( index < length -1 && x >= Points[index + 1].getX())) return;
+        if ( index > 0 && x - epsilon <= Points[index - 1].getX()) return;
+
+        if( index < length -1 && x + epsilon >= Points[index + 1].getX()) return;
+
         Points[index].setX(x);
     }
 
     public void setPointY(int index, double y){
-        if (index < 0 || index > length-1) return; //Проверка индексов
+        if (index < 0 || index >= length) return; //Проверка индексов
         Points[index].setY(y);
     }
 
     public void deletePoint(int index){
-        if (length <= 2 || index < 0 || index > length -1) return; //Проверка индекса и длины
+        if (length <= 2 || index < 0 || index >= length) return; //Проверка индекса и длины
 
         for (int i = index; i < length-1; i++) //Сдвигаем элементы влево
             Points[i] = Points[i+1];
@@ -118,10 +137,10 @@ public class TabulatedFunction {
         if (point == null) return;
 
         int index = 0; //Ищщем место для новой точки по х
-        while (index < length && point.getX() > Points[index].getX()){
+        while (index < length && point.getX() - epsilon > Points[index].getX()) {
             index++;
         }
-        if(Points[index].getX() == point.getX()){ //Если совпадает с другой точкой
+        if(Math.abs(point.getX() - Points[index].getX()) <= epsilon) { //Если совпадает с другой точкой
             return;
         }
 
@@ -139,4 +158,5 @@ public class TabulatedFunction {
         Points[index] = new FunctionPoint(point); //Добавление элемента и увеличение переменной длины
         length++;
     }
+
 }

@@ -43,6 +43,7 @@ public class Main{
 
         // Демонстрация интерполяции
         System.out.println("\n-_-_-_-Интерполяция значений-_-_-_-");
+        System.out.println(7.5 + "^2 = " + sqrFn.getFunctionValue(7.5));
         System.out.println(3.5 + "^2 = " + sqrFn.getFunctionValue(3.5));
         System.out.println(6.5 + "^2 = " + sqrFn.getFunctionValue(6.5));
         System.out.println(8 + "^2 = " + sqrFn.getFunctionValue(8));
